@@ -23,16 +23,21 @@ import sys
 ENTRY = "$55.85 — the slide cracks the Dec 6 low of $56.49 as sellers press a -3% day."
 
 
+def validate(text: str) -> None:
+    """Gate validation: one line, no leading/trailing whitespace, 1-180 chars."""
+    if not text or text != text.strip():
+        raise ValueError("entry must be non-empty with no surrounding whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not 1 <= len(text) <= 180:
+        raise ValueError(f"entry is {len(text)} chars, must be 1-180")
+
+
 def main() -> int:
-    # Gate validation: one line, no leading/trailing whitespace, 1-180 chars.
-    if not ENTRY or ENTRY != ENTRY.strip():
-        print("error: entry must be non-empty with no surrounding whitespace", file=sys.stderr)
-        return 1
-    if "\n" in ENTRY or "\r" in ENTRY:
-        print("error: entry must be a single line", file=sys.stderr)
-        return 1
-    if not 1 <= len(ENTRY) <= 180:
-        print(f"error: entry is {len(ENTRY)} chars, must be 1-180", file=sys.stderr)
+    try:
+        validate(ENTRY)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
